@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dbgrnn.Markt</title>
+<style>
+body {margin:0;font-family:Arial;background:#fff;}
+
+.navbar {background:#111;padding:15px;text-align:center;}
+.logo {color:#22c55e;font-size:24px;font-weight:bold;text-shadow:0 0 10px #22c55e;}
+
+.banner img {width:100%;height:200px;object-fit:cover;}
+
+.container {width:90%;max-width:800px;margin:auto;}
+
+.card {background:#1e293b;padding:15px;border-radius:10px;margin-top:15px;color:white;}
+
+h2 {border-bottom:2px solid #22c55e;padding-bottom:5px;}
+
+.games {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+
+.game {text-align:center;cursor:pointer;padding:10px;border-radius:10px;background:#334155;}
+.game img {width:60px;height:60px;}
+.game.active {background:#22c55e;color:black;}
+
+.diamond-list {display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.diamond {background:#334155;padding:10px;border-radius:8px;text-align:center;cursor:pointer;}
+.diamond.active {background:#22c55e;color:black;font-weight:bold;}
+
+input,select {width:100%;padding:10px;margin-top:10px;border:none;border-radius:5px;}
+
+button {width:100%;padding:12px;margin-top:15px;border:none;border-radius:5px;background:#22c55e;font-weight:bold;cursor:pointer;}
+
+#popup {
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.7);
+}
+
+.popup-box {
+background:white;
+padding:20px;
+width:300px;
+margin:100px auto;
+border-radius:10px;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<div class="logo">Dbgrnn.Markt</div>
+</div>
+
+<div class="banner">
+<img id="banner" src="mlbb.jpg">
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2>Pilih Game</h2>
+<div class="games">
+
+<div class="game" onclick="pilihGame(this,'MLBB')">
+<img src="https://cdn-icons-png.flaticon.com/512/5968/5968292.png"><br>MLBB
+</div>
+
+<div class="game" onclick="pilihGame(this,'FF')">
+<img src="https://cdn-icons-png.flaticon.com/512/5968/5968242.png"><br>FF
+</div>
+
+<div class="game" onclick="pilihGame(this,'Roblox')">
+<img src="https://cdn-icons-png.flaticon.com/512/5968/5968379.png"><br>Roblox
+</div>
+
+<div class="game" onclick="pilihGame(this,'PUBG')">
+<img src="https://cdn-icons-png.flaticon.com/512/5968/5968705.png"><br>PUBG
+</div>
+
+</div>
+</div>
+
+<div class="card">
+<h2>Masukkan Data</h2>
+<input type="text" id="userId" placeholder="User ID">
+<input type="text" id="serverId" placeholder="Server (kalau ada)">
+</div>
+
+<div class="card">
+<h2>Pilih Nominal</h2>
+<div class="diamond-list" id="nominalList"></div>
+<p id="hasil">Belum pilih</p>
+</div>
+
+<div class="card">
+<h2>Pembayaran</h2>
+<select id="payment">
+<option value="">Pilih pembayaran</option>
+<option>DANA</option>
+<option>OVO</option>
+<option>GoPay</option>
+<option>Bank BRI</option>
+</select>
+</div>
+
+<div class="card">
+<button onclick="kirim()">Beli Sekarang</button>
+</div>
+
+</div>
+
+<!-- POPUP -->
+<div id="popup">
+<div class="popup-box">
+<h3>Konfirmasi</h3>
+<p id="detail"></p>
+<button onclick="bayar()">Bayar Sekarang</button>
+<br><br>
+<button onclick="tutup()">Batal</button>
+</div>
+</div>
+
+<script>
+let game="", nominal="";
+
+const dataNominal={
+MLBB:["86 Diamond","172 Diamond","257 Diamond","344 Diamond"],
+FF:["70 Diamond","140 Diamond","210 Diamond","355 Diamond"],
+Roblox:["80 Robux","160 Robux","400 Robux","800 Robux"],
+PUBG:["60 UC","120 UC","325 UC","660 UC"]
+};
+
+const bannerGame={
+MLBB:"mlbb.jpeg",
+FF:"https://i.imgur.com/7yUvePI.jpg",
+Roblox:"https://i.imgur.com/UYiroys.jpg",
+PUBG:"https://i.imgur.com/Qp9Z1Zm.jpg"
+};
+
+function pilihGame(el,val){
+document.querySelectorAll(".game").forEach(g=>g.classList.remove("active"));
+el.classList.add("active");
+
+game=val;
+loadNominal(val);
+document.getElementById("banner").src=bannerGame[val];
+}
+
+function loadNominal(g){
+let list=document.getElementById("nominalList");
+list.innerHTML="";
+nominal="";
+
+dataNominal[g].forEach(n=>{
+let div=document.createElement("div");
+div.className="diamond";
+div.innerText=n;
+
+div.onclick=()=>{
+document.querySelectorAll(".diamond").forEach(d=>d.classList.remove("active"));
+div.classList.add("active");
+nominal=n;
+document.getElementById("hasil").innerText="Dipilih: "+n;
+};
+
+list.appendChild(div);
+});
+}
+
+function kirim(){
+let userId=document.getElementById("userId").value;
+let serverId=document.getElementById("serverId").value;
+let payment=document.getElementById("payment").value;
+
+if(!game || !userId || !nominal || !payment){
+alert("Lengkapi semua data!");
+return;
+}
+
+document.getElementById("popup").style.display="block";
+
+document.getElementById("detail").innerText=
+"Game: "+game+"\nUser ID: "+userId+"\nNominal: "+nominal+"\nPembayaran: "+payment;
+}
+
+function tutup(){
+document.getElementById("popup").style.display="none";
+}
+
+function bayar(){
+let nomor="628311896288";
+
+let pesan="Halo saya ingin top up:%0A"
++"Game: "+game+"%0A"
++"Nominal: "+nominal;
+
+window.open("https://wa.me/"+nomor+"?text="+pesan);
+
+tutup();
+}
+</script>
+
+</body>
+</html>
